@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Smart Vehicle Tracker - a safe vehicle tracking and security-alert simulation project.">
+  <title>Smart Vehicle Tracker</title>
+  <link rel="stylesheet" href="static/style.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand"><span class="brand-icon">⌖</span><div><strong>SMART</strong><small>VEHICLE TRACKER</small></div></div>
+    <nav>
+      <a class="nav-link active" href="#overview">▦ <span>Dashboard</span></a>
+      <a class="nav-link" href="#vehicles">▣ <span>Vehicles</span></a>
+      <a class="nav-link" href="#tracking">⌖ <span>GPS Simulation</span></a>
+      <a class="nav-link" href="#security">⚠ <span>Security Alerts</span></a>
+      <a class="nav-link" href="#history">◷ <span>Event History</span></a>
+    </nav>
+    <div class="sidebar-note"><span class="dot"></span> DEMO MODE ACTIVE</div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div><p class="eyebrow">VEHICLE MANAGEMENT / OVERVIEW</p><h1>Dashboard</h1></div>
+      <div class="top-actions"><span class="demo-pill">● SIMULATION</span><span class="avatar">SV</span></div>
+    </header>
+
+    <section class="notice">
+      <span class="notice-icon">ⓘ</span>
+      <div><strong>College project demo</strong><p>All locations and security events are simulated. This website does not locate real vehicles or access registration databases.</p></div>
+    </section>
+
+    <section id="overview" class="stats-grid">
+      <article class="stat-card"><div class="stat-top"><span>Total vehicles</span><span class="stat-icon blue">▣</span></div><strong id="totalCount">0</strong><small>Registered in this demo</small></article>
+      <article class="stat-card"><div class="stat-top"><span>Bikes</span><span class="stat-icon purple">🏍</span></div><strong id="bikeCount">0</strong><small>Two-wheelers</small></article>
+      <article class="stat-card"><div class="stat-top"><span>Cars</span><span class="stat-icon cyan">🚘</span></div><strong id="carCount">0</strong><small>Four-wheelers</small></article>
+      <article class="stat-card"><div class="stat-top"><span>Open alerts</span><span class="stat-icon red">⚠</span></div><strong id="alertCount">0</strong><small>Suspicious events to review</small></article>
+    </section>
+
+    <section id="vehicles" class="panel">
+      <div class="section-heading"><div><p class="eyebrow">FLEET</p><h2>Registered vehicles</h2></div><button class="primary-btn" id="openAdd">＋ Add vehicle</button></div>
+      <div class="toolbar"><input id="searchInput" type="search" placeholder="Search by registration number or model…"><select id="typeFilter"><option value="all">All vehicle types</option><option value="Bike">Bikes</option><option value="Car">Cars</option></select></div>
+      <div class="table-wrap"><table><thead><tr><th>VEHICLE</th><th>REGISTRATION</th><th>TYPE</th><th>STATUS</th><th>ACTION</th></tr></thead><tbody id="vehicleRows"></tbody></table></div>
+      <p id="emptyVehicles" class="empty-state" hidden>No vehicles found. Add a bike or car to begin.</p>
+    </section>
+
+    <section id="tracking" class="panel">
+      <div class="section-heading"><div><p class="eyebrow">LOCATION</p><h2>GPS tracking simulation</h2></div><span class="live-label"><i></i> SIMULATED FEED</span></div>
+      <p class="muted">Choose a registered vehicle to view its sample location on the map.</p>
+      <div class="map-controls"><select id="mapVehicle"></select><button class="secondary-btn" id="moveVehicle">Simulate movement</button></div>
+      <div id="map"></div>
+      <p id="locationText" class="location-caption">Add a vehicle to display a demo location.</p>
+    </section>
+
+    <section id="security" class="panel">
+      <div class="section-heading"><div><p class="eyebrow">VEHICLE SECURITY</p><h2>Automatic alert simulator</h2></div><span class="warning-label">DEMO EVENTS ONLY</span></div>
+      <p class="muted">Generate a sample sensor event. A vibration or tamper event is treated as suspicious activity, not proof that a theft has occurred.</p>
+      <div class="simulator">
+        <label>Vehicle<select id="eventVehicle"></select></label>
+        <label>Simulated sensor event<select id="eventType"><option value="VIBRATION">Unusual vibration</option><option value="TAMPER">Device tampering</option><option value="UNEXPECTED_MOVEMENT">Unexpected movement</option></select></label>
+        <button class="danger-btn" id="simulateAlert">⚠ Generate demo alert</button>
+      </div>
+      <div id="alertsList" class="alerts-list"></div>
+    </section>
+
+    <section id="history" class="panel">
+      <div class="section-heading"><div><p class="eyebrow">ACTIVITY LOG</p><h2>Event history</h2></div><button class="text-btn" id="clearHistory">Clear demo history</button></div>
+      <div id="historyList" class="history-list"></div>
+    </section>
+
+    <footer>SMART VEHICLE TRACKER <span>Educational simulation • Data stored in this browser</span></footer>
+  </main>
+
+  <dialog id="vehicleDialog">
+    <form id="vehicleForm" method="dialog">
+      <div class="dialog-heading"><div><p class="eyebrow">FLEET MANAGEMENT</p><h2>Add a vehicle</h2></div><button type="button" class="close-btn" id="closeDialog" aria-label="Close">×</button></div>
+      <label>Vehicle type<select id="newType" required><option value="Bike">Bike</option><option value="Car">Car</option></select></label>
+      <label>Model / name<input id="newModel" maxlength="40" placeholder="e.g. Demo commuter bike" required></label>
+      <label>Registration number<input id="newPlate" maxlength="15" placeholder="e.g. TN01AB1234" required></label>
+      <p class="form-help">Use fictional or sample registration numbers for this project demo.</p>
+      <div class="dialog-actions"><button type="button" class="secondary-btn" id="cancelAdd">Cancel</button><button type="submit" class="primary-btn">Save vehicle</button></div>
+      <p id="formError" class="form-error" role="alert"></p>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+          integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="static/script.js"></script>
+</body>
+</html>
